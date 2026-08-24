@@ -1,0 +1,11 @@
+transformers==5.0.0
+accelerate==1.13.0
+bitsandbytes==0.50.1
+librosa==0.11.0
+soundfile==0.13.1
+scikit-learn
+speechbrain
+fastapi
+uvicorn
+python-multipart
+aiofiles

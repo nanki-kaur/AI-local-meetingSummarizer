@@ -1,0 +1,10 @@
+# Python & Virtual Environments
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+
+# Local AI Caches & Uploads
+data/uploads/*
+data/reports/*
