@@ -8,3 +8,5 @@ __pycache__/
 # Local AI Caches & Uploads
 data/uploads/*
 data/reports/*
+# Local Python virtual environment
+.venv/

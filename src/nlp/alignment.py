@@ -32,8 +32,7 @@ class TranscriptAligner:
 
         for w in words:
             spk = get_speaker(w["mid"])
-            if spk == "UNKNOWN":
-                continue
+
 
             if current_turn is None or current_turn["speaker"] != spk:
                 if current_turn:
