@@ -2,7 +2,8 @@
 import transformers 
 
 import os
-import json
+from pydantic import ValidationError
+from src.nlp.schemas import MeetingSummary, validate_meeting_summary
 from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
 import aiofiles
@@ -18,7 +19,7 @@ UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 def health_check():
     return {"status": "System Online. Ready for audio uploads."}
 
-@app.post("/summarize")
+@app.post("/summarize", response_model=MeetingSummary)
 async def summarize_meeting(file: UploadFile = File(...)):
     try:
         temp_audio_path = UPLOAD_DIR / file.filename
@@ -37,14 +38,23 @@ async def summarize_meeting(file: UploadFile = File(...)):
         # Clean up temporary audio file
         os.remove(temp_audio_path)
         
-        # Safely return JSON
-        try:
-            return json.loads(report_str)
-        except json.JSONDecodeError:
-            return {"warning": "LLM did not output perfect JSON", "raw_output": report_str}
+            # Validate structured LLM output
+        return validate_meeting_summary(report_str)
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except ValidationError:
+        raise HTTPException(
+            status_code=500,
+            detail="Generated meeting summary failed schema validation."
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Meeting processing failed."
+        )
 
 if __name__ == "__main__":
     import uvicorn
