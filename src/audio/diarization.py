@@ -11,7 +11,7 @@ for mod_name in ['k2', 'speechbrain.integrations.k2_fsa', 'speechbrain.integrati
 import torch
 import torchaudio
 import numpy as np
-from sklearn.cluster import AgglomerativeClustering
+from src.audio.clustering import SpeakerClusterer
 
 class DiarizationEngine:
     def __init__(self, device: str):
@@ -105,9 +105,10 @@ class DiarizationEngine:
         print("     Clustering speakers...")
         X = np.array(embeddings)
         
-        n_clust = min(2, len(X))
-        clustering = AgglomerativeClustering(n_clusters=n_clust, metric='cosine', linkage='average')
-        labels = clustering.fit_predict(X)
+        clusterer = SpeakerClusterer(max_speakers=8)
+        labels = clusterer.cluster(X)
+
+        print(f"Detected {len(np.unique(labels))} speakers")
 
         diar_segments = []
         current_speaker = f"SPEAKER_{labels[0]:02d}"
