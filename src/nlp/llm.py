@@ -26,7 +26,7 @@ class LLMSummarizer:
             device_map="auto"
         )
 
-                system_prompt = """
+        system_prompt = """
 You are an AI meeting intelligence assistant.
 
 Analyze the provided meeting transcript and extract
